@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Exercicio {
+  id            Int                 @id @default(autoincrement())
+  nome          String
+  grupoMuscular String
+  seriesAlvo    Int
+  repsAlvo      Int
+  descansoAlvo  String
+  gifUrl        String?
+  observacao    String?
+  ordem         Int                 @default(0)
+  registros     RegistroExercicio[]
+}
+
+model Treino {
+  id        Int                 @id @default(autoincrement())
+  // data no formato "YYYY-MM-DD" (data local), evita bugs de fuso horário
+  data      String              @unique
+  diaSemana String
+  status    String              @default("planejado") // planejado | feito
+  registros RegistroExercicio[]
+}
+
+model RegistroExercicio {
+  id               Int       @id @default(autoincrement())
+  treinoId         Int
+  exercicioId      Int
+  treino           Treino    @relation(fields: [treinoId], references: [id], onDelete: Cascade)
+  exercicio        Exercicio @relation(fields: [exercicioId], references: [id], onDelete: Cascade)
+  cargaKg          Float?
+  seriesRealizadas Int?
+  // texto livre pra permitir "12, 12, 10"
+  repsRealizadas   String?
+  rpe              String? // leve | media | pesada
+  observacao       String?
+
+  @@unique([treinoId, exercicioId])
+}
+
+model PesoCorporal {
+  id     Int    @id @default(autoincrement())
+  data   String @unique // "YYYY-MM-DD"
+  pesoKg Float
+}
