@@ -1,21 +1,38 @@
 # 🏋️ Treino — acompanhamento pessoal de academia
 
-App web local, mobile-first, pra registrar treinos full body (seg/qua/sex),
+App web mobile-first pra registrar treinos full body (seg/qua/sex),
 lançar carga/séries/reps entre as séries, acompanhar assiduidade e ver a
 evolução de carga e do peso corporal.
 
-**Stack:** Next.js (App Router) + SQLite via Prisma. Single user, sem login.
+**Stack:** Next.js (App Router) + PostgreSQL via Prisma. Single user, sem login
+(protegido por senha via `APP_PASSWORD` quando publicado).
 
 ## Como rodar
 
+Precisa de uma connection string de Postgres. O mais simples é criar um banco
+grátis no [Neon](https://neon.tech) (ou usar o Postgres da Vercel) e apontar
+tanto o local quanto o deploy pra ele — assim PC e celular veem os mesmos dados.
+
 ```bash
 npm install
-npm run db:setup   # cria o banco SQLite e popula os 6 exercícios do treino
+cp .env.example .env         # cole sua DATABASE_URL do Neon no .env
+npm run db:setup             # cria as tabelas e popula os 6 exercícios
 npm run dev
 ```
 
-Abra http://localhost:3000 — no celular, acesse pelo IP da sua máquina na
-rede local (ex.: `http://192.168.0.10:3000`, rodando `npm run dev -- -H 0.0.0.0`).
+Abra http://localhost:3000.
+
+## Publicar na Vercel (acessar do celular de qualquer lugar)
+
+1. Crie um Postgres grátis no [Neon](https://neon.tech) e copie a connection
+   string (com `?sslmode=require`).
+2. Importe este repositório na [Vercel](https://vercel.com/new).
+3. Em **Settings → Environment Variables**, adicione:
+   - `DATABASE_URL` = a connection string do Neon
+   - `APP_PASSWORD` = uma senha sua (o navegador vai pedir ao abrir o app)
+4. Faça o deploy. O build (`vercel-build`) já cria as tabelas e roda o seed.
+5. Abra a URL da Vercel no celular, digite a senha e adicione à tela inicial
+   ("Adicionar à Tela de Início") pra usar como um app.
 
 ## Telas
 
@@ -43,10 +60,10 @@ endereço da mídia) e cole no campo de URL na tela **Exercícios**.
 ## Banco de dados
 
 - `prisma/schema.prisma` — modelos `Exercicio`, `Treino`, `RegistroExercicio`
-  e `PesoCorporal`.
-- O arquivo do banco (`prisma/dev.db`) fica fora do git.
+  e `PesoCorporal` (PostgreSQL).
+- A `DATABASE_URL` fica no `.env` (fora do git) — use um Postgres do Neon/Vercel.
 - `npm run db:studio` abre o Prisma Studio pra inspecionar/editar os dados.
-- Datas são salvas como texto `YYYY-MM-DD` na hora local da sua máquina.
+- Datas são salvas como texto `YYYY-MM-DD` na hora local.
 
 ## Scripts
 
